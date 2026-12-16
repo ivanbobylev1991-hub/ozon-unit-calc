@@ -124,8 +124,8 @@ footer{border-top:1px solid var(--border);margin-top:10px;padding-top:18px;font-
   <!-- ============================ OZON ============================ -->
   <div class="pane" id="paneOzon">
   <div class="summary">
-    <p><strong>Как читать.</strong> Покупатель на Ozon платит только часть цены — остальное Ozon покрывает скидкой
-    (бывшие баллы). Комиссию Ozon при этом берёт с <strong>полной цены продавца</strong>, а эквайринг и налоги — только с того,
+    <p><strong>Как читать.</strong> Покупатель на Ozon платит только часть цены — остальное Ozon покрывает баллами
+    и соинвестированием. Комиссию Ozon при этом берёт с <strong>полной цены продавца</strong>, а эквайринг и налоги — только с того,
     что заплатил покупатель. Поэтому калькулятор считает от цены продавца, а «скидку Ozon» задаёт отдельным полем —
     это главный рычаг, за которым надо следить после старта оферты 27% (с 27.10.2026).</p>
   </div>
@@ -166,8 +166,7 @@ footer{border-top:1px solid var(--border);margin-top:10px;padding-top:18px;font-
           <button class="chip-btn" id="c27" type="button">комиссия 27% (оферта)</button>
           <button class="chip-btn" id="c52" type="button">52% (без оферты)</button>
         </div>
-        <div class="frow"><label>Комиссия Ozon, % от цены продавца<small>с 01.12.2026 формула меняется, деньгами — та же ставка</small></label><input class="fin" type="number" id="comm" value="27" min="0" max="100" step="0.1"></div>
-        <div class="frow"><label>Механика вознаграждения<small>с 01.12.2026: max(ставка×1%, ставка − скидка); излишек скидки уменьшает услуги, остаток Ozon доплачивает по акту</small></label><select class="fin" id="mech"><option value="old">до 12.2026 (баллы)</option><option value="new" selected>с 01.12.2026</option></select></div>
+        <div class="frow"><label>Комиссия Ozon, % от цены продавца<small>факт Piro в декабре 2026: 27% от полной цены продавца</small></label><input class="fin" type="number" id="comm" value="27" min="0" max="100" step="0.1"></div>
         <div class="frow"><label>Эквайринг, % от оплаты покупателя<small>Ozon берёт его с оплаты покупателя; факт Piro: 1,68% ≈ 0,5% от цены продавца</small></label><input class="fin" type="number" id="acq" value="1.7" min="0" step="0.05"></div>
         <div class="frow"><label>Прочие услуги, % от цены продавца<small>упаковка, страхование и т.п.</small></label><input class="fin" type="number" id="other" value="0.5" min="0" max="20" step="0.05"></div>
         <div class="frow"><label>Логистика до ПВЗ, ₽ на отправление<small>тариф: 95 + выдача 25</small></label><input class="fin" type="number" id="logf" value="120" min="0" step="1"></div>
@@ -398,25 +397,12 @@ function ozCalc(P, p){
   var buyer = P * (1 - d);
   var logPer = L + (1 - p)/p * R;
   var others = P * other, adRUB = P * adPct;
-  // Механика с 01.12.2026: вознаграждение = max(ставка×1%, ставка − скидка);
-  // излишек скидки уменьшает услуги, непокрытый остаток Ozon доплачивает по Акту о выплате.
-  var newMech = F("mech").value === "new";
-  var commPct = v("comm"), discPct = v("disc");
-  var commission, credit = 0, payout = 0;
-  if (newMech){
-    var eff = Math.max(commPct * 0.01, commPct - discPct); // % от ПЦТ
-    commission = P * eff / 100;
-    var excess = Math.max(0, discPct - commPct) * P / 100;
-    credit = Math.min(excess, others + logPer);
-    payout = excess - credit;
-  } else {
-    commission = P * comm;
-  }
+  var commission = P * comm;
   var acquiring = buyer * acq;
   var tax = buyer * t;
-  var profit = P - commission - (others + logPer - credit) - adRUB - acquiring - tax - S + payout;
+  var profit = P - commission - others - logPer - adRUB - acquiring - tax - S;
   return {P:P, p:p, buyer:buyer, commission:commission, acquiring:acquiring, others:others,
-          logPer:logPer, adPct:adPct, adRUB:adRUB, tax:tax, S:S, profit:profit, credit:credit, payout:payout,
+          logPer:logPer, adPct:adPct, adRUB:adRUB, tax:tax, S:S, profit:profit,
           margin:P>0 ? profit/P*100 : 0, roi:S>0 ? profit/S*100 : 0,
           payoutRub:P - commission - acquiring};
 }
@@ -438,11 +424,9 @@ function ozRecalc(){
     row("· платит покупатель (цена на сайте)", r.buyer, r.P ? r.buyer/r.P*100 : null, "sub") +
     row("· доплачивает Ozon (скидка)", r.P - r.buyer, r.P ? (r.P-r.buyer)/r.P*100 : null, "sub") +
     row("Вознаграждение Ozon", -r.commission, r.P ? -r.commission/r.P*100 : null) +
-    (r.credit > 0.005 ? row("Зачёт излишка скидки в услуги", r.credit, r.P ? r.credit/r.P*100 : null) : "") +
-    (r.payout > 0.005 ? row("Доплата Ozon по акту о выплате", r.payout, r.P ? r.payout/r.P*100 : null) : "") +
     row("Эквайринг (от оплаты покупателя)", -r.acquiring, r.P ? -r.acquiring/r.P*100 : null) +
-    row("Прочие услуги", -(r.others - Math.min(r.credit, r.others)), r.P ? -(r.others - Math.min(r.credit, r.others))/r.P*100 : null) +
-    row("Логистика до ПВЗ (на 1 выкуп)", -(v("logf") - Math.max(0, r.credit - r.others)), r.P ? -(v("logf") - Math.max(0, r.credit - r.others))/r.P*100 : null) +
+    row("Прочие услуги", -r.others, r.P ? -r.others/r.P*100 : null) +
+    row("Логистика до ПВЗ (на 1 выкуп)", -v("logf"), r.P ? -v("logf")/r.P*100 : null) +
     row("Невыкупы: обратка и обработка", -(r.logPer - v("logf")), r.P ? -(r.logPer-v("logf"))/r.P*100 : null) +
     row("Реклама (ДРР)", -r.adRUB, r.P ? -r.adRUB/r.P*100 : null) +
     row("Налоги (УСН + НДС с оплаты покупателя)", -r.tax, r.P ? -r.tax/r.P*100 : null) +
@@ -453,12 +437,7 @@ function ozRecalc(){
   var comm = v("comm")/100, acq = v("acq")/100, other = v("other")/100, adPct = v("ad")/100;
   var t = F("taxon").checked ? (v("usn") + v("vat")) / (100 + v("vat")) : 0;
   var fixed = v("cogs") + r.logPer;
-  var effComm = comm, exc = 0; // механика с 01.12.2026
-  if (F("mech").value === "new"){
-    effComm = Math.max(v("comm") * 0.01, v("comm") - v("disc")) / 100;
-    exc = Math.max(0, v("disc") - v("comm")) / 100; // излишек скидки возвращается (зачёт + акт)
-  }
-  var denom = 1 - effComm + exc - other - adPct - (1 - v("disc")/100) * (acq + t) - m;
+  var denom = 1 - comm - other - adPct - (1 - v("disc")/100) * (acq + t) - m;
   var warn = F("warn");
   var tb2 = document.querySelector("#targetTable tbody");
   if (denom <= 0.001){
