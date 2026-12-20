@@ -372,20 +372,20 @@ function row(label, val, pct, cls){
    скидка Ozon — по оплате покупателя, выкуп — решённые заказы, логистика/невыкуп — по начислениям,
    ДРР — реклама ÷ продажи (7 дн) */
 var PRESETS = {
-  "M-001": {price:4752, disc:49.9, buyout:43.1, logf:106, logr:219, ad:22.7, cogs:1136},
-  "M-002": {price:3300, disc:49.4, buyout:42.9, logf:96, logr:190, ad:12.1, cogs:1043},
-  "M-003": {price:3618, disc:37.8, buyout:34.6, logf:84, logr:197, ad:2, cogs:1043},
-  "M-004": {price:3900, disc:47.3, buyout:52.5, logf:99, logr:190, ad:13.9, cogs:1043},
-  "M-005": {price:4704, disc:37.8, buyout:39.8, logf:94, logr:213, ad:4.8, cogs:1136},
-  "M-006": {price:4158, disc:42.4, buyout:49.7, logf:98, logr:207, ad:17.8, cogs:1062},
-  "M-007": {price:4291, disc:38.1, buyout:41.5, logf:108, logr:198, ad:1.8, cogs:1136},
-  "ПолоМуж-001": {price:1700, disc:42.1, buyout:72.3, logf:115, logr:195, ad:9.2, cogs:592},
-  "ПолоМуж-002": {price:2000, disc:31.2, buyout:83.3, logf:106, logr:150, ad:5, cogs:592},
+  "M-001": {price:4752, disc:49.9, buyout:42.1, logf:106, logr:217, ad:26.7, cogs:1136},
+  "M-002": {price:3300, disc:49.1, buyout:43.1, logf:96, logr:192, ad:9.7, cogs:1043},
+  "M-003": {price:3618, disc:37.4, buyout:34.5, logf:84, logr:199, ad:2.4, cogs:1043},
+  "M-004": {price:3900, disc:46.9, buyout:51.6, logf:99, logr:185, ad:13.3, cogs:1043},
+  "M-005": {price:4704, disc:37.8, buyout:39.4, logf:93, logr:212, ad:7.6, cogs:1136},
+  "M-006": {price:4158, disc:43.4, buyout:50.6, logf:97, logr:207, ad:21.1, cogs:1062},
+  "M-007": {price:4291, disc:37.9, buyout:42.1, logf:107, logr:197, ad:4, cogs:1136},
+  "ПолоМуж-001": {price:1700, disc:42.1, buyout:73.2, logf:115, logr:198, ad:9, cogs:592},
+  "ПолоМуж-002": {price:2000, disc:31.1, buyout:83.3, logf:106, logr:150, ad:5, cogs:592},
   "ПолоМуж-006": {price:1300, disc:23.1, buyout:62.5, logf:120, logr:205, ad:5.1, cogs:592},
-  "ПолоМуж-009": {price:3000, disc:19.1, buyout:61.5, logf:88, logr:201, ad:1, cogs:626},
-  "ПолоМуж-010": {price:1900, disc:35.4, buyout:75.8, logf:101, logr:189, ad:1, cogs:626},
-  "ПолоМуж-011": {price:2000, disc:40.2, buyout:58.5, logf:87, logr:193, ad:22.7, cogs:626},
-  "ПолоМуж-1511/3": {price:1782, disc:38.7, buyout:64.1, logf:113, logr:208, ad:1.7, cogs:667},
+  "ПолоМуж-009": {price:3000, disc:19.1, buyout:62.9, logf:89, logr:192, ad:0.4, cogs:626},
+  "ПолоМуж-010": {price:1900, disc:35.4, buyout:75.7, logf:102, logr:192, ad:1, cogs:626},
+  "ПолоМуж-011": {price:2000, disc:40.5, buyout:63.2, logf:88, logr:194, ad:24.9, cogs:626},
+  "ПолоМуж-1511/3": {price:1782, disc:38.5, buyout:63.8, logf:113, logr:208, ad:1.7, cogs:667},
   "ПолоМуж-387/4": {price:4800, disc:0, buyout:46.7, logf:116, logr:230, ad:1.4, cogs:724}
 };
 
@@ -491,19 +491,19 @@ var wScheme = "fbs";
    пересчёт ежедневно (update_presets.py), себестоимость — финальная партия 10.10.2026 */
 var WPRESETS = {
   "M-001": {base:8000, disc:51, vol:3.6, d:40, s:30, h:3, wgt:0.4, buyout:8.3, cogs:1136},
-  "M-002": {base:7000, disc:42, vol:2.4, d:40, s:30, h:2, wgt:0.3, buyout:15.8, cogs:1043},
-  "M-003": {base:7000, disc:53, vol:2.4, d:40, s:30, h:2, wgt:0.3, buyout:43.3, cogs:1043},
-  "M-004": {base:7000, disc:42, vol:2.4, d:40, s:30, h:2, wgt:0.4, buyout:47.8, cogs:1043},
-  "M-005": {base:8000, disc:51, vol:3.6, d:40, s:30, h:3, wgt:0.5, buyout:20.3, cogs:1136},
-  "M-006": {base:8000, disc:51, vol:3.6, d:40, s:30, h:3, wgt:0.5, buyout:0, cogs:1062},
-  "M-007": {base:7000, disc:47, vol:2.4, d:40, s:30, h:2, wgt:0.4, buyout:41.3, cogs:1136},
-  "ПолоМуж-001": {base:4856, disc:47, vol:2.4, d:30, s:40, h:2, wgt:0.215, buyout:57.6, cogs:592},
+  "M-002": {base:7000, disc:42, vol:2.4, d:40, s:30, h:2, wgt:0.3, buyout:18.9, cogs:1043},
+  "M-003": {base:7000, disc:53, vol:2.4, d:40, s:30, h:2, wgt:0.3, buyout:40.6, cogs:1043},
+  "M-004": {base:7000, disc:42, vol:2.4, d:40, s:30, h:2, wgt:0.4, buyout:43.1, cogs:1043},
+  "M-005": {base:8000, disc:51, vol:3.6, d:40, s:30, h:3, wgt:0.5, buyout:23.8, cogs:1136},
+  "M-006": {base:8000, disc:51, vol:3.6, d:40, s:30, h:3, wgt:0.5, buyout:7.1, cogs:1062},
+  "M-007": {base:7000, disc:47, vol:2.4, d:40, s:30, h:2, wgt:0.4, buyout:42.5, cogs:1136},
+  "ПолоМуж-001": {base:4856, disc:47, vol:2.4, d:30, s:40, h:2, wgt:0.215, buyout:52.9, cogs:592},
   "ПолоМуж-002": {base:4856, disc:81, vol:2.4, d:30, s:40, h:2, wgt:0.215, buyout:52.5, cogs:592},
   "ПолоМуж-006": {base:4856, disc:78, vol:2.4, d:30, s:40, h:2, wgt:0.215, buyout:62.5, cogs:592},
-  "ПолоМуж-009": {base:4956, disc:41, vol:2.4, d:30, s:40, h:2, wgt:0.215, buyout:35.7, cogs:626},
-  "ПолоМуж-010": {base:4955, disc:45, vol:2.4, d:30, s:40, h:2, wgt:0.215, buyout:60.6, cogs:626},
+  "ПолоМуж-009": {base:4956, disc:41, vol:2.4, d:30, s:40, h:2, wgt:0.215, buyout:40, cogs:626},
+  "ПолоМуж-010": {base:4955, disc:45, vol:2.4, d:30, s:40, h:2, wgt:0.215, buyout:61.2, cogs:626},
   "ПолоМуж-011": {base:4956, disc:45, vol:2.4, d:30, s:40, h:2, wgt:0.215, buyout:41.6, cogs:626},
-  "ПолоМуж-1511/3": {base:4956, disc:53, vol:2.4, d:30, s:40, h:2, wgt:0.215, buyout:43.8, cogs:667},
+  "ПолоМуж-1511/3": {base:4956, disc:53, vol:2.4, d:30, s:40, h:2, wgt:0.215, buyout:40, cogs:667},
   "ПолоМуж-387/4": {base:5956, disc:14, vol:2.4, d:30, s:40, h:2, wgt:0.215, buyout:46.7, cogs:724}
 };
 
