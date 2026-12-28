@@ -225,8 +225,8 @@ footer{border-top:1px solid var(--border);margin-top:10px;padding-top:18px;font-
   <!-- ============================ WILDBERRIES ============================ -->
   <div class="pane" id="paneWb" style="display:none">
   <div class="summary">
-    <p><strong>Как читать.</strong> На Wildberries все проценты (комиссия, эквайринг, реклама, налоги, маржа) —
-    доли от <strong>цены после скидки продавца</strong>. Базовая цена до скидок обычно фиксирована, поэтому обратный расчёт
+    <p><strong>Как читать.</strong> На Wildberries комиссия, эквайринг, реклама и маржа —
+    доли от <strong>цены после скидки продавца</strong>. Налоги — от <strong>оплаты покупателя после СПП</strong>. Базовая цена до скидок обычно фиксирована, поэтому обратный расчёт
     даёт не цену, а <strong>скидку</strong> (округляем вниз до целого процента — маржа не ниже целевой).
     С осени 2026 WB сам распределяет товар по складам: для поставок на склад WB действует единый коэффициент
     логистики 170%, а льготы за быструю отгрузку со своего склада (FBS) уменьшают саму комиссию.</p>
@@ -297,7 +297,8 @@ footer{border-top:1px solid var(--border);margin-top:10px;padding-top:18px;font-
         <div class="frow"><label>Реклама, % от цены после скидки</label><input class="fin wb" type="number" id="wAd" value="5" min="0" max="100" step="0.5"></div>
         <div class="frow"><label>УСН, %</label><input class="fin wb" type="number" id="wUsn" value="6" min="0" max="50" step="0.5"></div>
         <div class="frow"><label>НДС, %</label><input class="fin wb" type="number" id="wVat" value="5" min="0" max="25" step="0.5"></div>
-        <div class="chk"><input type="checkbox" id="wTaxon" checked><label for="wTaxon">учитывать налоги: НДС = ставка/(100+ставка) от цены, УСН — % от неё же без НДС</label></div>
+        <div class="frow"><label>Оплата покупателя, % от цены после скидки (100 − СПП)</label><input class="fin wb" type="number" id="wSpp" value="74" min="1" max="100" step="0.5"></div>
+        <div class="chk"><input type="checkbox" id="wTaxon" checked><label for="wTaxon">учитывать налоги: НДС = ставка/(100+ставка) от оплаты покупателя, УСН — % от неё же без НДС</label></div>
       </div>
       <div class="grp">
         <h4>Цель</h4>
@@ -533,17 +534,18 @@ function wCalc(discPct, p){
   var k = (commEff + v("wAcq"))/100;
   var r = v("wAd")/100;
   var t = F("wTaxon").checked ? (v("wUsn") + v("wVat")) / (100 + v("wVat")) : 0;
+  var buyerShare = v("wSpp") > 0 ? v("wSpp") / 100 : 1;
   var tariff = wTariff(v("wVol"));
   var coefCost = tariff * v("wCoef")/100;
   var fwd = coefCost + v("wPvz");
   var R = F("wRet").value === "" ? tariff : v("wRet");
   var logPer = fwd + (1 - p)/p * R;
   var S = v("wCogs");
-  var profit = price * (1 - k - r - t) - logPer - S;
+  var profit = price * (1 - k - r - t * buyerShare) - logPer - S;
   return {base:base, price:price, tariff:tariff, coefCost:coefCost, pvz:v("wPvz"), fwd:fwd,
           logPer:logPer, R:R, commEff:commEff, speedAdj:speedAdj,
           commission:price*commEff/100, acquiring:price*v("wAcq")/100, adRUB:price*r,
-          tax:price*t, S:S, profit:profit, margin:price>0 ? profit/price*100 : 0,
+          tax:price*t*buyerShare, S:S, profit:profit, margin:price>0 ? profit/price*100 : 0,
           roi:S>0 ? profit/S*100 : 0};
 }
 
@@ -582,7 +584,7 @@ function wRecalc(){
   var k = (r.commEff + v("wAcq"))/100, rr = v("wAd")/100;
   var t = F("wTaxon").checked ? (v("wUsn") + v("wVat")) / (100 + v("wVat")) : 0;
   var fixed = r.logPer + r.S;
-  var denom = 1 - k - rr - t - m;
+  var denom = 1 - k - rr - t * buyerShare - m;
   var warn = F("wWarn");
   var tb2 = document.querySelector("#wTargetTable tbody");
   if (denom <= 0.001){
